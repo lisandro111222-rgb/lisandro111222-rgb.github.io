@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Academic Planner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <span class="brand">ACADEMIC PLANNER</span>
+  <nav>
+    <button data-section="inicio">Inicio</button>
+    <button id="loginGoogle">Entrar con Google</button>
+    <button data-section="add">Añadir</button>
+    <button data-section="historial">historial</button>
+    <button data-section="calendario">Calendario</button>
+    <button data-section="schedule">Horario</button>
+    <button data-section="stats">Estadísticas</button>
+    <button data-section="notes">Notas</button>
+  </nav>
+</header>
+
+<!-- ================= INICIO ================= -->
+<section class="section active" id="inicio">
+  <div class="hero">
+    <div class="hero-text">
+      <h1>Planifica mejor.<br>Vive con menos estrés.</h1>
+      <p>Una agenda académica con diseño editorial, pensada para orden real.</p>
+    </div>
+  </div>
+
+<main>
+  <h1>Academic Planner</h1>
+
+  <h2>Descripción del proyecto</h2>
+  <p>
+    <strong>Academic Planner</strong> es una aplicación web desarrollada como parte
+    de un proyecto académico para la especialidad de
+    <strong>2° ITSI</strong> del
+    <strong>Complejo Educativo Doctora María Julia Hernández</strong>.
+  </p>
+  <p>
+    El proyecto tiene como finalidad aplicar conocimientos de tecnología web
+    en la creación de una herramienta útil para la vida académica diaria.
+  </p>
+
+  <h2>Equipo de desarrollo</h2>
+  <p>Este proyecto fue desarrollado por los estudiantes:</p>
+  <ul>
+    <li>Lisandro Alfaro</li>
+    <li>Zoe</li>
+    <li>Kerin</li>
+    <li>Irvin</li>
+    <li>Chafoya</li>
+  </ul>
+  <p>
+    Cada integrante aportó ideas y habilidades para lograr una aplicación
+    funcional, organizada y visualmente atractiva.
+  </p>
+
+  <h2>Objetivo del proyecto</h2>
+  <p>
+    El objetivo principal de <strong>Academic Planner</strong> es mejorar la
+    organización académica y personal de los estudiantes, proporcionando
+    una plataforma digital que facilite la planificación del tiempo,
+    el seguimiento de tareas y el control del progreso académico.
+  </p>
+
+  <h2>Funciones principales</h2>
+  <p>
+    La aplicación ofrece diversas herramientas diseñadas para apoyar al
+    estudiante, entre ellas:
+  </p>
+  <ul>
+    <li>Gestión y seguimiento de tareas</li>
+    <li>Visualización de fechas importantes mediante un calendario</li>
+    <li>Organización de horarios semanales</li>
+    <li>Estadísticas de progreso académico</li>
+    <li>Espacio para guardar notas importantes</li>
+  </ul>
+  <p>
+    Todo integrado en un solo lugar para mayor comodidad y eficiencia.
+  </p>
+
+  <h2>Metodología y referencias</h2>
+  <p>
+    Para el desarrollo de este proyecto se tomó como referencia información
+    obtenida de páginas web y recursos educativos en línea, analizando cómo
+    las herramientas digitales influyen positivamente en la productividad,
+    la administración del tiempo y el rendimiento académico.
+  </p>
+
+  <h2>Conclusión</h2>
+  <p>
+    <strong>Academic Planner</strong> busca demostrar cómo la tecnología web
+    puede ser utilizada como una solución práctica a problemas reales,
+    ofreciendo una interfaz clara, moderna y fácil de usar, adaptada a las
+    necesidades de cualquier estudiante.
+  </p>
+</main>
+
+</section>
+
+<section id="home-info" class="section active">
+  <h1>Bienvenido 👋</h1>
+  <p class="intro">
+    Esta app te ayuda a organizar tus tareas, tu tiempo y tus ideas
+    en un solo lugar.
+  </p>
+
+  <div class="cards">
+    <div class="card" data-section="calendario">📅 Calendario<br><small>Fechas y tareas</small></div>
+    <div class="card" data-section="schedule">⏰ Horario<br><small>Rutinas semanales</small></div>
+    <div class="card" data-section="stats">📊 Estadísticas<br><small>Tu progreso</small></div>
+    <div class="card" data-section="notes">📝 Notas<br><small>Ideas importantes</small></div>
+  </div>
+</section>
+<section id="add" class="section">
+  <main>
+    <h2>Añadir tarea</h2>
+
+    <form id="taskForm" class="editorial-form">
+      <input type="text" name="title" placeholder="Nombre del trabajo" required>
+      <input type="text" name="subject" placeholder="Materia" required>
+      <input type="date" name="date" required>
+
+      <select name="priority">
+        <option value="high">Prioridad alta</option>
+        <option value="medium">Prioridad media</option>
+        <option value="low">Prioridad baja</option>
+      </select>
+
+      <textarea name="description" placeholder="Descripción (opcional)"></textarea>
+      <button type="submit">Agregar tarea</button>
+    </form>
+  </main>
+</section>
+
+<section class="section" id="notes">
+  <main>
+    <h2>Notas</h2>
+
+    <form id="noteForm" class="editorial-form">
+      <input type="text" id="noteTitle" placeholder="Título de la nota" required>
+      <textarea id="noteContent" placeholder="Escribe tu nota..." required></textarea>
+      <button type="submit">Guardar nota</button>
+    </form>
+
+    <div id="notesList" class="list"></div>
+  </main>
+</section>
+
+<script type="module">
+  // 1️⃣ Importar Firebase
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+  // 2️⃣ Configuración de Firebase
+  const firebaseConfig = {
+    apiKey: "AIzaSyAe2NAnZHGJCmp6FohZ_voALF0rz6n2dsg",
+    authDomain: "academic-planner-d4147.firebaseapp.com",
+    projectId: "academic-planner-d4147",
+    storageBucket: "academic-planner-d4147.firebasestorage.app",
+    messagingSenderId: "338490949438",
+    appId: "1:338490949438:web:bfc8b9d58b82cf7d02b66f"
+  };
+
+  // 3️⃣ Inicializar Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const provider = new GoogleAuthProvider();
+  let currentUser = null; // Usuario logueado
+
+  // 4️⃣ Login con Google
+  async function loginWithGoogle() {
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      currentUser = user;
+
+      // Guardar datos del usuario en Firestore (si es nuevo)
+      await setDoc(doc(db, "users", user.uid), {
+        name: user.displayName,
+        email: user.email,
+        createdAt: new Date()
+      });
+
+      console.log("Usuario logueado:", user.displayName);
+
+      // Ocultar botón de login
+      document.getElementById("loginGoogle").style.display = "none";
+
+      // Ir a sección añadir tarea
+      document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById("add").classList.add("active");
+
+      // Cargar tareas del usuario
+      cargarTareas();
+
+    } catch (error) {
+      console.error("Error login:", error);
+    }
+  }
+
+  // 5️⃣ Capturar formulario de tareas y guardar
+  document.getElementById("taskForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!currentUser) return alert("Debes iniciar sesión primero.");
+
+    const form = e.target;
+    const tarea = {
+      title: form.title.value,
+      subject: form.subject.value,
+      date: form.date.value,
+      priority: form.priority.value,
+      description: form.description.value,
+      done: false
+    };
+
+    const taskId = Date.now().toString();
+    await setDoc(doc(db, "users", currentUser.uid, "tasks", taskId), tarea);
+
+    form.reset();
+    cargarTareas();
+  });
+
+  // 6️⃣ Cargar tareas del usuario en historial
+  async function cargarTareas() {
+    if (!currentUser) return;
+    const querySnapshot = await getDocs(collection(db, "users", currentUser.uid, "tasks"));
+    const history = document.getElementById("history");
+    history.innerHTML = "";
+    querySnapshot.forEach(docSnap => {
+      const tarea = docSnap.data();
+      const li = document.createElement("div");
+      li.textContent = `${tarea.title} (${tarea.subject}) - ${tarea.date} - ${tarea.priority}`;
+      history.appendChild(li);
+    });
+  }
+
+  // 7️⃣ Botón login
+  document.getElementById("loginGoogle").addEventListener("click", loginWithGoogle);
+
+  // 8️⃣ Navegación universal, funciona aunque no haya usuario logueado
+  const sections = document.querySelectorAll(".section");
+  const navButtons = document.querySelectorAll("nav button[data-section]");
+
+  navButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      navButtons.forEach(b => b.classList.remove("active"));
+      sections.forEach(s => s.classList.remove("active"));
+
+      btn.classList.add("active");
+
+      const targetId = btn.dataset.section;
+      if (targetId) {
+        const target = document.getElementById(targetId);
+        if (target) target.classList.add("active");
+      }
+    });
+  });
+
+  document.querySelectorAll("#home-info .card").forEach(card => {
+    card.addEventListener("click", () => {
+      const targetId = card.dataset.section;
+      if (targetId) {
+        sections.forEach(s => s.classList.remove("active"));
+        const target = document.getElementById(targetId);
+        if (target) target.classList.add("active");
+      }
+    });
+  });
+</script>
+
+<!-- ================= CALENDARIO ================= -->
+<section class="section" id="calendario">
+  <main>
+    <div class="calendar-header">
+      <button id="prevMonth">‹</button>
+      <h2 id="monthLabel"></h2>
+      <button id="nextMonth">›</button>
+    </div>
+    <div class="calendar-weekdays">
+      <span>Lu</span><span>Ma</span><span>Mi</span>
+      <span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span>
+    </div>
+    <div id="calendar"></div>
+  </main>
+</section>
+
+<!-- ================= HISTORIAL ================= -->
+<section class="section" id="historial">
+  <main>
+    <h2>Historial</h2>
+    <div id="history"></div>
+  </main>
+</section>
+
+<!-- ================= ESTADÍSTICAS ================= -->
+<section class="section" id="stats">
+  <main>
+    <h2>Estadísticas</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Total tareas</h3>
+        <strong id="statTotal">0</strong>
+      </div>
+      <div class="stat-card">
+        <h3>Completadas</h3>
+        <strong id="statDone">0</strong>
+      </div>
+      <div class="stat-card">
+        <h3>Pendientes</h3>
+        <strong id="statPending">0</strong>
+      </div>
+    </div>
+
+    <div class="progress-wrapper">
+      <div class="progress-flex">
+        <div class="progress-circle" id="statsCircle" style="--done:0">
+          <div class="circle-inner">
+            <strong id="statPercent">0%</strong>
+            <span>Completado</span>
+          </div>
+        </div>
+
+        <div>
+          <p class="week-progress" id="statsMessage"></p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Por prioridad</h3>
+    <div class="stats-priority">
+      <span>Alta: <b id="highCount">0</b></span>
+      <span>Media: <b id="mediumCount">0</b></span>
+      <span>Baja: <b id="lowCount">0</b></span>
+    </div>
+  </main>
+</section>
+
+<!-- ================= HORARIO ================= -->
+<section class="section" id="schedule">
+  <main>
+    <h2>Horario semanal</h2>
+    <div class="schedule-container">
+      <div class="schedule-grid" id="scheduleGrid"></div>
+    </div>
+  </main>
+</section>
+
+<section class="section" id="ia">
+  <main>
+    <h2>Asistente IA</h2>
+    <textarea id="aiQuestion" placeholder="Pregunta lo que quieras..."></textarea>
+    <button id="askAI">Preguntar</button>
+    <div id="aiResponse"></div>
+  </main>
+</section>
+
+<div id="dayModal" class="modal">
+  <div class="modal-content">
+    <button id="closeModal">✕</button>
+    <h3 id="modalDate"></h3>
+    <div id="modalTasks"></div>
+  </div>
+</div>
+
+<script type="module" src="main.js"></script>
+
+</body>
+</html>
