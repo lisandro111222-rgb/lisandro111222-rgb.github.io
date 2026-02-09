@@ -17,18 +17,16 @@ document.querySelector("nav")?.addEventListener("click", e => {
   if (target) target.classList.add("active");
 });
 
-
-
-
-
 /* =========================
    DATA
 ========================= */
 const form = document.getElementById("taskForm");
 const history = document.getElementById("history");
 const calendarEl = document.getElementById("calendar");
+const notesList = document.getElementById("notesList");
 
 let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let notes = JSON.parse(localStorage.getItem("notes")) || [];
 let filter = "all";
 let currentUser = null; // Usuario logueado
 
@@ -70,7 +68,6 @@ document.getElementById("loginGoogle")?.addEventListener("click", async () => {
 ========================= */
 form?.addEventListener("submit", async e => {
   e.preventDefault();
-  if (!currentUser) return alert("Debes iniciar sesión primero.");
 
   const tarea = {
     title: form.title.value,
@@ -80,11 +77,13 @@ form?.addEventListener("submit", async e => {
     completed: false
   };
 
-  // Guardar en Firebase
-  const taskId = Date.now().toString();
-  await setDoc(doc(db, "users", currentUser.uid, "tasks", taskId), tarea);
+  if (currentUser) {
+    // Guardar en Firebase
+    const taskId = Date.now().toString();
+    await setDoc(doc(db, "users", currentUser.uid, "tasks", taskId), tarea);
+  }
 
-  // Guardar local como respaldo
+  // Guardar local como respaldo y para funcionar sin login
   tasks.push(tarea);
   localStorage.setItem("tasks", JSON.stringify(tasks));
 
@@ -112,6 +111,8 @@ async function cargarTareasFirebase() {
 let currentDate = new Date();
 
 function renderCalendar() {
+  if (!calendarEl) return;
+
   calendarEl.innerHTML = "";
 
   const year = currentDate.getFullYear();
@@ -158,6 +159,8 @@ function renderCalendar() {
    HISTORIAL
 ========================= */
 function renderHistory() {
+  if (!history) return;
+
   history.innerHTML = "";
 
   if (tasks.length === 0) {
@@ -279,76 +282,19 @@ function save() {
    RENDER GLOBAL
 ========================= */
 function render() {
-  renderCalendarHeader?.(currentDate); // ← FIX aplicado aquí y seguro si no existe
+  renderCalendarHeader?.(currentDate);
   renderCalendar();
   renderHistory();
+  renderNotes();
+  renderSchedule();
   updateStats(tasks);
 }
 
 render();
 
 /* =========================
-   PWA
-========================= */
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./service-worker.js");
-}
-
-/* =========================
-   PARTÍCULAS COMPLETAR
-========================= */
-function launchParticles() {
-  const container = document.body;
-  const count = 18;
-
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement("div");
-    p.className = "particle";
-
-    const size = Math.random() * 6 + 4;
-    p.style.width = `${size}px`;
-    p.style.height = `${size}px`;
-
-    p.style.left = `${window.innerWidth / 2}px`;
-    p.style.top = `${window.innerHeight / 2}px`;
-
-    p.style.setProperty("--x", `${(Math.random() - 0.5) * 200}px`);
-    p.style.setProperty("--y", `${(Math.random() - 0.5) * 200}px`);
-
-    container.appendChild(p);
-    setTimeout(() => p.remove(), 700);
-  }
-}
-/* =========================================
-   NAVEGACIÓN MESES CALENDARIO
-========================================= */
-
-const prevBtn = document.getElementById("prevMonth");
-const nextBtn = document.getElementById("nextMonth");
-
-function updateCalendar() {
-  renderCalendarHeader(currentDate);
-  renderCalendar();
-}
-
-if (prevBtn && nextBtn) {
-  prevBtn.addEventListener("click", () => {
-    currentDate.setMonth(currentDate.getMonth() - 1);
-    updateCalendar();
-  });
-
-  nextBtn.addEventListener("click", () => {
-    currentDate.setMonth(currentDate.getMonth() + 1);
-    updateCalendar();
-  });
-}
-
-/* render inicial correcto */
-updateCalendar();
-/* =========================
    HORARIO SEMANAL
 ========================= */
-
 const scheduleGrid = document.getElementById("scheduleGrid");
 const days = ["Hora","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
 const BLOCK_MINUTES = 45;
@@ -377,6 +323,8 @@ function getColor(text) {
 }
 
 function renderSchedule() {
+  if (!scheduleGrid) return;
+
   scheduleGrid.innerHTML = "";
 
   days.forEach(d => {
@@ -429,86 +377,8 @@ function renderSchedule() {
 renderSchedule();
 
 /* =========================
-   IA — SAFE MODE (ESTABLE)
-   NO ROMPE LA APP
-========================= */
-
-const askAI = document.getElementById("askAI");
-const aiQuestion = document.getElementById("aiQuestion");
-const aiResponse = document.getElementById("aiResponse");
-
-if (askAI && aiQuestion && aiResponse) {
-  askAI.addEventListener("click", () => {
-    const question = aiQuestion.value.trim();
-
-    if (!question) {
-      aiResponse.innerHTML = "<p>Escribe una pregunta.</p>";
-      return;
-    }
-
-    aiResponse.innerHTML = `<div class="ai-loading">Pensando...</div>`;
-
-    setTimeout(() => {
-      aiResponse.innerHTML = `
-        <div class="ai-answer">
-          <strong>IA:</strong><br>
-          ${generateAIResponse(question)}
-        </div>
-      `;
-    }, 700);
-  });
-}
-
-function generateAIResponse(q) {
-  q = q.toLowerCase();
-
-  if (q.includes("estudiar"))
-    return "Te recomiendo estudiar en bloques de 45 minutos con descansos cortos.";
-
-  if (q.includes("organizar"))
-    return "Usa el calendario para fechas importantes y el horario para rutinas.";
-
-  if (q.includes("estrés") || q.includes("estres"))
-    return "Dormir bien, planificar y no sobrecargarte ayuda mucho.";
-
-  if (q.includes("tarea"))
-    return "Divide las tareas grandes en partes pequeñas y manejables.";
-
-  return "Buena pregunta. La constancia y el orden hacen la diferencia.";
-}
-function updateStats(tasks) {
-  const total = tasks.length;
-  const done = tasks.filter(t => t.completed).length;
-  const pending = total - done;
-
-  document.getElementById("statTotal").textContent = total;
-  document.getElementById("statDone").textContent = done;
-  document.getElementById("statPending").textContent = pending;
-
-  const percent = total === 0 ? 0 : Math.round((done / total) * 100);
-  document.getElementById("statPercent").textContent = percent + "%";
-  document.getElementById("statsCircle").style.setProperty("--done", percent);
-
-  document.getElementById("statsMessage").textContent =
-    percent >= 70
-      ? "🔥 Vas muy bien, sigue así"
-      : percent >= 40
-      ? "💪 Buen progreso, puedes mejorar"
-      : "⏳ Aún hay mucho por hacer";
-
-  document.getElementById("highCount").textContent =
-    tasks.filter(t => t.priority === "high").length;
-
-  document.getElementById("mediumCount").textContent =
-    tasks.filter(t => t.priority === "medium").length;
-
-  document.getElementById("lowCount").textContent =
-    tasks.filter(t => t.priority === "low").length;
-}
-/* =========================
    NOTAS AVANZADAS
 ========================= */
-
 const pastelColors = [
   "pastel-yellow",
   "pastel-pink",
@@ -517,10 +387,8 @@ const pastelColors = [
   "pastel-purple"
 ];
 
-let notes = JSON.parse(localStorage.getItem("notes")) || [];
-
 function renderNotes() {
-  if (!notesList) return; // ← evita errores si notesList no está definido
+  if (!notesList) return;
 
   notesList.innerHTML = "";
 
@@ -604,26 +472,3 @@ window.editNote = id => {
 };
 
 renderNotes();
-document.getElementById("loginGoogle")?.addEventListener("click", async () => {
-  try {
-    const result = await signInWithPopup(auth, provider);
-    currentUser = result.user;
-
-    await setDoc(doc(db, "users", currentUser.uid), {
-      name: currentUser.displayName,
-      email: currentUser.email,
-      createdAt: new Date()
-    }, { merge: true });
-
-    alert(`Bienvenido ${currentUser.displayName}`);
-    document.getElementById("loginGoogle").style.display = "none";
-
-    await cargarTareasFirebase();
-
-  } catch (err) {
-    console.error("Login error:", err);
-    alert("Error al iniciar sesión. Revisa la consola.");
-  }
-});
-
-
